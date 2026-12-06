@@ -95,7 +95,7 @@ label{font-size:13px;color:#364152}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header><div class="bar"><div class="logo">HOME<b>WAY</b></div>
-<nav><button class="btn" id="bHelp">Bantuan</button><button class="btn" id="bAuth">Masuk / Daftar</button><button class="btn" id="bInbox">Pesan <span id="unread"></span></button><button class="btn" id="bAdmin">Admin</button><button class="btn p" id="bPost">Pasang iklan</button></nav></div></header>
+<nav><button class="btn" id="bHelp">Bantuan</button><button class="btn" id="bAuth">Masuk / Daftar</button><button class="btn" id="bInbox">Pesan <span id="unread"></span></button><button class="btn" id="bAdmin" hidden>Admin</button><button class="btn p" id="bPost">Pasang iklan</button></nav></div></header>
 <main>
 <section class="hero"><h1>Jual, beli, atau cari rumah impian dengan mudah.</h1>
 <p>Pasang iklan rumah yang kamu jual, atau umumkan rumah seperti apa yang sedang kamu cari. Pembeli dan penjual bisa langsung chat.</p>
@@ -116,7 +116,7 @@ label{font-size:13px;color:#364152}
 <div class="mf"><button class="btn" data-close>Batal</button><button class="btn p" id="pS">Terbitkan</button></div></dialog>
 
 <dialog id="dChat"><div class="mh"><h2 id="cT">Chat</h2><button class="btn s" data-close>Tutup</button></div>
-<div class="mb"><div class="msgs" id="msgs"></div><div class="note">Demo: chat tersimpan di browser ini. Untuk chat antar-perangkat nyata, situs perlu server.</div></div>
+<div class="mb"><div class="msgs" id="msgs"></div></div>
 <div class="mf"><div class="cf"><input id="cI" placeholder="Tulis pesan…" aria-label="Pesan"><button class="btn p" id="cS">Kirim</button></div></div></dialog>
 
 <dialog id="dInbox"><div class="mh"><h2>Pesan masuk</h2><button class="btn s" data-close>Tutup</button></div><div class="mb" id="inb"></div></dialog>
@@ -128,137 +128,155 @@ label{font-size:13px;color:#364152}
 
 <dialog id="dAdm"><div class="mh"><h2>Panel admin</h2><button class="btn s" data-close>Tutup</button></div>
 <div class="mb" id="admB"></div></dialog>
-<dialog id="dAuth"><div class="mh"><h2 id="aT">Masuk</h2><button class="btn s" data-close>Tutup</button></div><div class="mb"><label>Nama<input id="aN" autocomplete="name"></label><label>Email<input id="aEm" type="email" autocomplete="email"></label><label>Password<input id="aP" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter"></label><div class="note" id="aE" hidden></div><div class="note">Demo: akun tersimpan di browser ini. Login yang aman antar-perangkat butuh server.</div></div><div class="mf"><button class="btn" id="aSw">Belum punya akun? Daftar</button><button class="btn p" id="aS">Masuk</button></div></dialog>
+<dialog id="dAuth"><div class="mh"><h2 id="aT">Masuk</h2><button class="btn s" data-close>Tutup</button></div><div class="mb"><label>Nama<input id="aN" autocomplete="name"></label><label>Email<input id="aEm" type="email" autocomplete="email"></label><label>Password<input id="aP" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter"></label><div class="note" id="aE" hidden></div><div class="note">Gunakan email aktif. Password minimal 6 karakter.</div></div><div class="mf"><button class="btn" id="aSw">Belum punya akun? Daftar</button><button class="btn p" id="aS">Masuk</button></div></dialog>
 <dialog id="dOpt"><div class="mh"><h2>Hubungi penjual</h2><button class="btn s" data-close>Tutup</button></div><div class="mb"><div class="note" id="oT"></div><div class="opt"><button class="btn p" id="oWeb">Chat lewat HOMEWAY</button><button class="btn" id="oW">Chat lewat WhatsApp</button></div><div class="note" id="oWn" hidden>Iklan contoh ini belum mencantumkan nomor WhatsApp.</div></div></dialog>
 <div id="toast" role="status"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const $=s=>document.querySelector(s),E=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e};
-const mem={};const st={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return k in mem?mem[k]:d}},set(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let me=(()=>{let u=st.get('me',null);if(!u){u='u'+Math.random().toString(36).slice(2,8);st.set('me',u)}return u})();
-const seed=[{id:'s1',k:'jual',t:'Rumah type 36 siap huni, cluster aman',ty:'Rumah',p:385000000,l:'Makassar, Biringkanaya',b:2,n:'Pak Hendra',d:'Atap genteng, carport 1 mobil, SHM, 5 menit ke jalan tol.',u:'seed',ts:3},
-{id:'s2',k:'jual',t:'Rumah minimalis 2 lantai dekat kampus',ty:'Rumah',p:890000000,l:'Makassar, Tamalanrea',b:3,n:'Ibu Sari',d:'LT 90 m², LB 110 m², dapur bersih, taman kecil.',u:'seed',ts:2},
-{id:'s3',k:'cari',t:'Cari rumah 2–3 kamar maksimal 500 juta',ty:'Rumah',p:500000000,l:'Makassar & Gowa',b:2,n:'Andi',d:'Ingin KPR, lingkungan tenang, bebas banjir.',u:'seed',ts:1},
-{id:'s4',k:'jual',t:'Ruko 2 lantai strategis di jalan utama',ty:'Ruko',p:1450000000,l:'Makassar, Panakkukang',b:0,n:'CV Maju Jaya',d:'Cocok untuk toko atau kantor, parkir luas.',u:'seed',ts:0}];
-let L=st.get('L',null);if(!L){L=seed;st.set('L',L)}
-let C=st.get('C',{}),R=st.get('R',[]),tab='jual',cur=null,rep=null;
+const sb=supabase.createClient('https://regenhfzqljzmqioqein.supabase.co','sb_publishable_aBlGSNda1mq7urFzQIuhSw_sexrinYP');
+let L=[],tab='jual',user=null,prof=null,cur=null,rep=null,oX=null,ph=[],reg=false,DEV={},chn=null;
+const role=()=>prof?prof.role:'user',isStaff=()=>role()==='staff'||role()==='super';
 const rp=n=>n?'Rp '+(n>=1e9?(n/1e9).toFixed(2).replace(/\.?0+$/,'')+' miliar':(n/1e6).toFixed(0)+' juta'):'Nego';
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.x);toast.x=setTimeout(()=>t.classList.remove('on'),2200)}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.x);toast.x=setTimeout(()=>t.classList.remove('on'),2400)}
 const house='<svg width="62" height="62" viewBox="0 0 64 64" fill="none" stroke="#16202e" stroke-width="3" stroke-linejoin="round"><path d="M8 30 32 10l24 20M14 26v28h36V26M26 54V38h12v16"/></svg>',want='<svg width="62" height="62" viewBox="0 0 64 64" fill="none" stroke="#16202e" stroke-width="3" stroke-linecap="round"><circle cx="27" cy="27" r="14"/><path d="m38 38 14 14"/></svg>';
+const SOC={ig:['Instagram',v=>'https://instagram.com/'+v.replace(/^@/,'')],tt:['TikTok',v=>'https://tiktok.com/@'+v.replace(/^@/,'')],gh:['GitHub',v=>'https://github.com/'+v],li:['LinkedIn',v=>'https://linkedin.com/in/'+v],fb:['Facebook',v=>'https://facebook.com/'+v]};
+const slink=(k,v)=>/^https?:\/\//i.test(v)?v:SOC[k][1](v.replace(/\s/g,''));
+const waN=v=>{let d=String(v).replace(/\D/g,'');if(d.startsWith('0'))d='62'+d.slice(1);else if(d.startsWith('8'))d='62'+d;return /^62\d{8,12}$/.test(d)?d:null};
+
+/* ---------- data ---------- */
+async function loadL(){const{data,error}=await sb.from('listings').select('*').order('created_at',{ascending:false});if(error){toast('Gagal memuat iklan');return}L=data;render()}
+async function loadDev(){const{data}=await sb.from('developer').select('*').eq('id',1).maybeSingle();DEV=data||{};devUI()}
+async function delListing(id){const{error}=await sb.from('listings').delete().eq('id',id);if(error){toast('Gagal menghapus iklan');return false}L=L.filter(z=>z.id!==id);render();toast('Iklan dihapus');return true}
+
+/* ---------- tampilan iklan ---------- */
 function render(){
  const q=$('#q').value.toLowerCase(),ty=$('#ft').value,so=$('#sort').value;
- let a=L.filter(x=>x.k===tab&&(!ty||x.ty===ty)&&(x.t+x.l+x.d).toLowerCase().includes(q));
- a.sort((x,y)=>so==='lo'?x.p-y.p:so==='hi'?y.p-x.p:y.ts-x.ts);
+ let a=L.filter(x=>x.kind===tab&&(!ty||x.type===ty)&&(x.title+x.location+(x.description||'')).toLowerCase().includes(q));
+ a.sort((x,y)=>so==='lo'?x.price-y.price:so==='hi'?y.price-x.price:0);
  $('#cnt').textContent=a.length+' iklan';const g=$('#grid');g.replaceChildren();
  if(!a.length){g.append(E('div','empty','Belum ada iklan yang cocok. Coba kata kunci lain atau pasang iklan pertama.'));return}
- a.forEach(x=>{const c=E('article','card'),th=E('div','thumb'+(x.k==='cari'?' w':''));th.innerHTML=x.k==='cari'?want:house;if(x.ph&&x.ph[0]){th.innerHTML='';const im=E('img','ph');im.src=x.ph[0];im.alt=x.t;th.append(im)}th.append(E('span','tag',x.k==='cari'?'Dicari':x.ty));
- const b=E('div','cb');b.append(E('div','price',(x.k==='cari'?'Budget ':'')+rp(x.p)),E('h3','',x.t));
- const m=E('div','meta');m.append(E('span','',x.l));if(x.b)m.append(E('span','',x.b+' KT'));m.append(E('span','',x.n));
- const ac=E('div','act'),ch=E('button','btn p s',x.u===me?'Iklan kamu':'Chat'),rb=E('button','btn s d','Lapor');
- if(x.u===me){ch.disabled=true;const dl=E('button','btn s','Hapus');dl.onclick=()=>{L=L.filter(z=>z.id!==x.id);st.set('L',L);render();toast('Iklan dihapus')};ac.append(ch,dl)}else{ch.onclick=()=>openOpt(x);ac.append(ch)}
- rb.onclick=()=>{rep=x;$('#dRep h2').textContent='Lapor ke admin';$('#rW').textContent='Melaporkan: '+x.t;$('#rD').value='';$('#dRep').showModal()};if(x.a||x.m){const mp=E('a','btn s','Lokasi');mp.href=x.m&&/^https?:\/\//.test(x.m)?x.m:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((x.a||'')+' '+x.l);mp.target='_blank';mp.rel='noopener';ac.append(mp)}ac.append(rb);
- b.append(m,E('p','desc',(x.a?x.a+'. ':'')+(x.d||'')),ac);c.append(th,b);g.append(c)})}
+ a.forEach(x=>{const mine=user&&x.user_id===user.id,c=E('article','card'),th=E('div','thumb'+(x.kind==='cari'?' w':''));
+  th.innerHTML=x.kind==='cari'?want:house;
+  if(x.photos&&x.photos[0]){th.innerHTML='';const im=E('img','ph');im.src=x.photos[0];im.alt=x.title;im.loading='lazy';th.append(im)}
+  th.append(E('span','tag',x.kind==='cari'?'Dicari':x.type));
+  const b=E('div','cb');b.append(E('div','price',(x.kind==='cari'?'Budget ':'')+rp(x.price)),E('h3','',x.title));
+  const m=E('div','meta');m.append(E('span','',x.location));if(x.bedrooms)m.append(E('span','',x.bedrooms+' KT'));m.append(E('span','',x.owner_name));
+  const ac=E('div','act'),ch=E('button','btn p s',mine?'Iklan kamu':'Chat'),rb=E('button','btn s d','Lapor');
+  if(mine){ch.disabled=true;const dl=E('button','btn s','Hapus');dl.onclick=()=>delListing(x.id);ac.append(ch,dl)}else{ch.onclick=()=>openOpt(x);ac.append(ch)}
+  if(x.address||x.maps_url){const mp=E('a','btn s','Lokasi');mp.href=x.maps_url&&/^https?:\/\//.test(x.maps_url)?x.maps_url:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((x.address||'')+' '+x.location);mp.target='_blank';mp.rel='noopener';ac.append(mp)}
+  rb.onclick=()=>{rep=x;$('#dRep h2').textContent='Lapor ke admin';$('#rW').textContent='Melaporkan: '+x.title;$('#rD').value='';$('#dRep').showModal()};ac.append(rb);
+  b.append(m,E('p','desc',(x.address?x.address+'. ':'')+(x.description||'')),ac);c.append(th,b);g.append(c)})}
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{tab=t.dataset.k;document.querySelectorAll('.tab').forEach(z=>z.setAttribute('aria-selected',z===t));render()});
 ['#q','#ft','#sort'].forEach(s=>$(s).addEventListener('input',render));
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-$('#bPost').onclick=()=>{$('#pE').hidden=true;$('#dPost').showModal()};
-$('#pS').onclick=()=>{const t=$('#pT').value.trim(),n=$('#pN').value.trim(),l=$('#pL').value.trim(),p=+($('#pP').value.replace(/\D/g,''))||0,e=$('#pE');
- if(!t||!n||!l){e.textContent='Judul, lokasi, dan nama wajib diisi.';e.hidden=false;return}
- L.unshift({id:'p'+Date.now(),k:document.querySelector('[name=k]:checked').value,t,ty:$('#pTy').value,p,l,b:+$('#pB').value||0,n,d:$('#pD').value.trim(),u:me,ts:Date.now()});st.set('L',L);
- ['#pT','#pP','#pL','#pB','#pN','#pD'].forEach(s=>$(s).value='');$('#dPost').close();tab=L[0].k;document.querySelectorAll('.tab').forEach(z=>z.setAttribute('aria-selected',z.dataset.k===tab));render();toast('Iklan diterbitkan')};
-function openChat(x){cur=x;$('#cT').textContent='Chat: '+x.n;paint();$('#dChat').showModal();$('#cI').focus()}
-function paint(){const w=$('#msgs');w.replaceChildren();const a=C[cur.id]||[];if(!a.length)w.append(E('div','note','Mulai percakapan dengan '+cur.n+' tentang “'+cur.t+'”.'));
- a.forEach(m=>{const d=E('div','m'+(m.f===me?' me':''),m.x);d.append(E('small','',new Date(m.ts).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})));w.append(d)});w.scrollTop=w.scrollHeight}
-function send(){const v=$('#cI').value.trim();if(!v)return;(C[cur.id]=C[cur.id]||[]).push({f:me,x:v,ts:Date.now()});st.set('C',C);$('#cI').value='';paint();unread()}
-$('#cS').onclick=send;$('#cI').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
-function unread(){const n=Object.keys(C).length;$('#unread').textContent=n?'('+n+')':''}
-$('#bInbox').onclick=()=>{const b=$('#inb');b.replaceChildren();const ids=Object.keys(C);if(!ids.length)b.append(E('div','empty','Belum ada percakapan. Tekan Chat di iklan untuk mulai.'));
- ids.forEach(id=>{const x=L.find(z=>z.id===id);if(!x)return;const last=C[id][C[id].length-1],r=E('div','rep');r.append(E('b','',x.t),E('div','meta',x.n+' · '+last.x.slice(0,50)));const o=E('button','btn s','Buka');o.style.marginTop='8px';o.onclick=()=>{$('#dInbox').close();openChat(x)};r.append(o);b.append(r)});$('#dInbox').showModal()};
-$('#rS').onclick=()=>{R.unshift({id:'r'+Date.now(),lid:rep.id,t:rep.t,why:$('#rR').value,d:$('#rD').value.trim(),ts:Date.now(),done:false});st.set('R',R);$('#dRep').close();toast('Laporan terkirim ke admin')};
-$('#bAdmin').onclick=()=>{const b=$('#admB');b.replaceChildren();
- if(!sessionStorageOK.v){const l=E('label','', 'Kode admin (demo: admin123)'),i=E('input');i.type='password';l.append(i);const g=E('button','btn p','Masuk');g.onclick=()=>{if(i.value==='admin123'){sessionStorageOK.v=true;$('#bAdmin').click()}else toast('Kode salah')};b.append(l,g);$('#dAdm').showModal();return}
- if(!R.length)b.append(E('div','empty','Belum ada laporan masuk.'));
- R.forEach(r=>{const c=E('div','rep'+(r.done?' done':''));c.append(E('b','',r.why),E('div','',r.t),E('div','meta',r.d||'Tanpa detail'));
- const bar=E('div','act'),ok=E('button','btn s',r.done?'Selesai':'Tandai selesai'),rm=E('button','btn s d','Hapus iklan');
- ok.onclick=()=>{r.done=true;st.set('R',R);$('#bAdmin').click()};rm.onclick=()=>{L=L.filter(z=>z.id!==r.lid);st.set('L',L);r.done=true;st.set('R',R);render();$('#bAdmin').click();toast('Iklan dihapus')};bar.append(ok,rm);c.append(bar);b.append(c)});
- $('#dAdm').open||$('#dAdm').showModal()};
-const sessionStorageOK={v:false};
-let U=st.get('U',[]),user=null,reg=false,ph=[],oX=null;
-const sid=st.get('S',null);if(sid){user=U.find(z=>z.id===sid)||null;if(user)me=user.id}
-async function hp(p,e){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(e+':'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(x){return btoa(e+p)}}
-function authUI(){$('#bAuth').textContent=user?'Keluar ('+user.name.split(' ')[0]+')':'Masuk / Daftar'}
-function authMode(r){reg=r;$('#aN').parentElement.hidden=!r;$('#aT').textContent=r?'Daftar akun':'Masuk';$('#aS').textContent=r?'Daftar':'Masuk';$('#aSw').textContent=r?'Sudah punya akun? Masuk':'Belum punya akun? Daftar';$('#aE').hidden=true}
+
+/* ---------- login ---------- */
+function authUI(){$('#bAuth').textContent=user?'Keluar ('+((prof&&prof.name)||'Akun').split(' ')[0]+')':'Masuk / Daftar';$('#bAdmin').hidden=!isStaff()}
+function authMode(r){reg=r;$('#aN').parentElement.classList.toggle('off',!r);$('#aT').textContent=r?'Daftar akun':'Masuk';$('#aS').textContent=r?'Daftar':'Masuk';$('#aSw').textContent=r?'Sudah punya akun? Masuk':'Belum punya akun? Daftar';$('#aE').hidden=true}
 function need(){if(user)return true;authMode(false);$('#dAuth').showModal();toast('Masuk dulu untuk melanjutkan');return false}
-$('#bAuth').onclick=()=>{if(user){user=null;me=st.get('me',null);st.set('S',null);authUI();render();toast('Kamu sudah keluar')}else{authMode(false);$('#dAuth').showModal()}};
+async function setUser(s){user=s?s.user:null;prof=null;if(user){const{data}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();prof=data}authUI();sub();render()}
+sb.auth.onAuthStateChange((_e,s)=>{setTimeout(()=>setUser(s),0)});
+$('#bAuth').onclick=async()=>{if(user){await sb.auth.signOut();toast('Kamu sudah keluar')}else{authMode(false);$('#dAuth').showModal()}};
 $('#aSw').onclick=()=>authMode(!reg);
-$('#aS').onclick=async()=>{const n=$('#aN').value.trim(),em=$('#aEm').value.trim().toLowerCase(),pw=$('#aP').value,er=$('#aE');const bad=m=>{er.textContent=m;er.hidden=false};
+$('#aS').onclick=async()=>{const n=$('#aN').value.trim(),em=$('#aEm').value.trim().toLowerCase(),pw=$('#aP').value,er=$('#aE'),bt=$('#aS');
+ const bad=m=>{er.textContent=m;er.hidden=false;bt.disabled=false};
  if(!/^\S+@\S+\.\S+$/.test(em))return bad('Email tidak valid.');if(pw.length<6)return bad('Password minimal 6 karakter.');
- const h=await hp(pw,em);
- if(reg){if(n.length<2)return bad('Isi nama kamu.');if(U.some(z=>z.em===em))return bad('Email sudah terdaftar. Silakan masuk.');user={id:'u'+Date.now(),name:n,em,h};U.push(user);st.set('U',U)}
- else{const f=U.find(z=>z.em===em&&z.h===h);if(!f)return bad('Email atau password salah.');user=f}
- me=user.id;st.set('S',user.id);$('#dAuth').close();$('#aP').value='';authUI();render();toast('Halo, '+user.name)};
-function shrink(f){return new Promise(r=>{const fr=new FileReader();fr.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,800/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.7))};i.onerror=()=>r(null);i.src=fr.result};fr.onerror=()=>r(null);fr.readAsDataURL(f)})}
-$('#pF').onchange=async e=>{ph=[];$('#pV').replaceChildren();for(const f of [...e.target.files].slice(0,5)){const d=await shrink(f);if(d){ph.push(d);const im=E('img');im.src=d;im.alt='Pratinjau foto';$('#pV').append(im)}}};
-const waN=v=>{let d=String(v).replace(/\D/g,'');if(d.startsWith('0'))d='62'+d.slice(1);else if(d.startsWith('8'))d='62'+d;return /^62\d{8,12}$/.test(d)?d:null};
+ bt.disabled=true;
+ if(reg){if(n.length<2)return bad('Isi nama kamu.');const{data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{name:n}}});if(error)return bad(error.message);
+  if(!data.session){bt.disabled=false;$('#dAuth').close();toast('Cek email untuk konfirmasi, lalu masuk');return}}
+ else{const{error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)return bad('Email atau password salah.')}
+ bt.disabled=false;$('#dAuth').close();$('#aP').value='';toast('Berhasil masuk')};
+
+/* ---------- foto ---------- */
+function shrink(f){return new Promise(r=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const s=Math.min(1,1000/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>r(b),'image/jpeg',.78)};i.onerror=()=>r(null);i.src=u})}
+async function up(b){const p=user.id+'/'+Date.now()+Math.random().toString(36).slice(2,6)+'.jpg';const{error}=await sb.storage.from('photos').upload(p,b,{contentType:'image/jpeg'});if(error)return null;return sb.storage.from('photos').getPublicUrl(p).data.publicUrl}
+$('#pF').onchange=async e=>{ph=[];$('#pV').replaceChildren();for(const f of [...e.target.files].slice(0,5)){const b=await shrink(f);if(b){ph.push(b);const im=E('img');im.src=URL.createObjectURL(b);im.alt='Pratinjau foto';$('#pV').append(im)}}};
+
+/* ---------- pasang iklan ---------- */
 $('#bPost').onclick=()=>{if(!need())return;$('#pE').hidden=true;$('#dPost').showModal()};
-$('#pS').onclick=()=>{if(!need())return;const k=document.querySelector('[name=k]:checked').value,t=$('#pT').value.trim(),l=$('#pL').value.trim(),a=$('#pA').value.trim(),m=$('#pM').value.trim(),w=waN($('#pW').value),p=+($('#pP').value.replace(/\D/g,''))||0,e=$('#pE');
- const bad=s=>{e.textContent=s;e.hidden=false};
+$('#pTy').onchange=()=>{const t=$('#pTy').value==='Tanah';$('#pBw').classList.toggle('off',t);if(t)$('#pB').value=''};
+$('#pS').onclick=async()=>{if(!need())return;const k=document.querySelector('[name=k]:checked').value,t=$('#pT').value.trim(),l=$('#pL').value.trim(),a=$('#pA').value.trim(),m=$('#pM').value.trim(),w=waN($('#pW').value),p=+($('#pP').value.replace(/\D/g,''))||0,e=$('#pE'),bt=$('#pS');
+ const bad=s=>{e.textContent=s;e.hidden=false;bt.disabled=false;bt.textContent='Terbitkan'};
  if(!t||!l)return bad('Judul dan lokasi (kota/kecamatan) wajib diisi.');
  if(!w)return bad('Nomor WhatsApp wajib diisi dengan benar, mis. 08123456789.');
  if(k==='jual'&&!a)return bad('Penjual wajib mengisi alamat lengkap rumah.');
  if(k==='jual'&&!ph.length)return bad('Penjual wajib mengunggah minimal 1 foto rumah.');
  if(m&&!/^https?:\/\//.test(m))return bad('Link Google Maps harus diawali https://');
- L.unshift({id:'p'+Date.now(),k,t,ty:$('#pTy').value,p,l,a,m,w,ph:ph.slice(),b:+$('#pB').value||0,n:user.name,d:$('#pD').value.trim(),u:me,ts:Date.now()});st.set('L',L);
- ['#pT','#pP','#pL','#pB','#pD','#pA','#pM','#pW'].forEach(s=>$(s).value='');$('#pF').value='';ph=[];$('#pV').replaceChildren();$('#dPost').close();tab=k;document.querySelectorAll('.tab').forEach(z=>z.setAttribute('aria-selected',z.dataset.k===tab));render();toast('Iklan diterbitkan')};
-function openOpt(x){if(!need())return;oX=x;$('#oT').textContent=x.t+' · '+x.n;$('#oW').disabled=!x.w;$('#oWn').hidden=!!x.w;$('#dOpt').showModal()}
-$('#oWeb').onclick=()=>{$('#dOpt').close();openChat(oX)};
-$('#oW').onclick=()=>{const t='Halo '+oX.n+', saya tertarik dengan iklan "'+oX.t+'" di HOMEWAY.';window.open('https://wa.me/'+oX.w+'?text='+encodeURIComponent(t),'_blank','noopener');$('#dOpt').close()};
-$('#rS').onclick=()=>{if(!need())return;R.unshift({id:'r'+Date.now(),lid:rep.id,t:rep.t,why:$('#rR').value,d:$('#rD').value.trim(),by:user.name,uid:me,ts:Date.now(),done:false});st.set('R',R);$('#dRep').close();toast('Laporan terkirim ke admin')};
-$('#pTy').onchange=()=>{const t=$('#pTy').value==='Tanah';$('#pBw').classList.toggle('off',t);if(t)$('#pB').value=''};
-const SUPER_CODE='mrafif280811';
-let STAFF=st.get('STAFF','sf001100'),adm=null,DEV=st.get('DEV',{name:'',photo:'',soc:{}});
-const SOC={ig:['Instagram',v=>'https://instagram.com/'+v.replace(/^@/,'')],tt:['TikTok',v=>'https://tiktok.com/@'+v.replace(/^@/,'')],gh:['GitHub',v=>'https://github.com/'+v],li:['LinkedIn',v=>'https://linkedin.com/in/'+v],fb:['Facebook',v=>'https://facebook.com/'+v]};
-const slink=(k,v)=>/^https?:\/\//i.test(v)?v:SOC[k][1](v.replace(/\s/g,''));
-function devUI(){const s=$('#dev');s.replaceChildren();const d=DEV;s.hidden=false;if(!d.name&&!d.photo){const a=E('div','dv'),av=E('div','dp ph0','?'),t=E('div','dt');t.append(E('div','dk','Dikembangkan oleh'),E('h3','','Biodata developer belum diisi'),E('div','dk','Super admin dapat mengisi foto, nama, dan sosial media lewat panel Admin.'));a.append(av,t);s.append(a);return}
+ bt.disabled=true;bt.textContent='Mengunggah…';const urls=[];for(const b of ph){const u=await up(b);if(u)urls.push(u)}
+ if(k==='jual'&&!urls.length)return bad('Foto gagal diunggah. Coba lagi.');
+ const{data,error}=await sb.from('listings').insert({kind:k,title:t,type:$('#pTy').value,price:p,location:l,address:a,maps_url:m,bedrooms:+$('#pB').value||0,owner_name:(prof&&prof.name)||'Pengguna',wa:w,description:$('#pD').value.trim(),photos:urls}).select().single();
+ if(error)return bad('Gagal menerbitkan: '+error.message);
+ bt.disabled=false;bt.textContent='Terbitkan';L.unshift(data);
+ ['#pT','#pP','#pL','#pB','#pD','#pA','#pM','#pW'].forEach(s=>$(s).value='');$('#pF').value='';ph=[];$('#pV').replaceChildren();$('#dPost').close();
+ tab=k;document.querySelectorAll('.tab').forEach(z=>z.setAttribute('aria-selected',z.dataset.k===tab));render();toast('Iklan diterbitkan')};
+
+/* ---------- chat ---------- */
+function openOpt(x){if(!need())return;oX=x;$('#oT').textContent=x.title+' · '+x.owner_name;$('#oWn').hidden=true;$('#dOpt').showModal()}
+$('#oWeb').onclick=()=>{$('#dOpt').close();openChat(oX,user.id,oX.owner_name)};
+$('#oW').onclick=()=>{const t='Halo '+oX.owner_name+', saya tertarik dengan iklan "'+oX.title+'" di HOMEWAY.';window.open('https://wa.me/'+oX.wa+'?text='+encodeURIComponent(t),'_blank','noopener');$('#dOpt').close()};
+async function openChat(x,buyer,name){cur={x,buyer};$('#cT').textContent='Chat: '+name;$('#msgs').replaceChildren();$('#dChat').showModal();await paint();$('#cI').focus()}
+async function paint(){if(!cur)return;const{data}=await sb.from('messages').select('*').eq('listing_id',cur.x.id).eq('buyer_id',cur.buyer).order('created_at');const w=$('#msgs');w.replaceChildren();
+ if(!data||!data.length)w.append(E('div','note','Mulai percakapan tentang “'+cur.x.title+'”.'));
+ (data||[]).forEach(m=>{const d=E('div','m'+(m.sender_id===user.id?' me':''),m.body);d.append(E('small','',new Date(m.created_at).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})));w.append(d)});w.scrollTop=w.scrollHeight}
+async function send(){const v=$('#cI').value.trim();if(!v||!cur)return;$('#cI').value='';const{error}=await sb.from('messages').insert({listing_id:cur.x.id,buyer_id:cur.buyer,body:v});if(error)toast('Pesan gagal terkirim');else paint()}
+$('#cS').onclick=send;$('#cI').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+function sub(){if(chn){sb.removeChannel(chn);chn=null}if(!user)return;
+ chn=sb.channel('msg').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>{const m=p.new;if(m.sender_id===user.id)return;
+  if($('#dChat').open&&cur&&cur.x.id===m.listing_id&&cur.buyer===m.buyer_id)paint();else toast('Ada pesan baru di menu Pesan')}).subscribe()}
+$('#bInbox').onclick=async()=>{if(!need())return;const b=$('#inb');b.replaceChildren(E('div','note','Memuat…'));$('#dInbox').showModal();
+ const[r1,r2]=await Promise.all([sb.from('messages').select('listing_id,buyer_id,body,created_at').order('created_at',{ascending:false}),sb.from('reports').select('*').eq('user_id',user.id).order('created_at',{ascending:false})]);
+ const ms=r1.data||[],rs=r2.data||[],th=new Map();ms.forEach(m=>{const k=m.listing_id+'|'+m.buyer_id;if(!th.has(k))th.set(k,m)});
+ const ids=[...new Set([...th.values()].map(m=>m.buyer_id))];let nm={};if(ids.length){const{data}=await sb.from('profiles').select('id,name').in('id',ids);(data||[]).forEach(p=>nm[p.id]=p.name)}
+ b.replaceChildren();if(th.size)b.append(E('b','','Chat'));
+ th.forEach(m=>{const x=L.find(z=>z.id===m.listing_id);if(!x)return;const who=x.user_id===user.id?(nm[m.buyer_id]||'Pembeli'):x.owner_name,r=E('div','rep');r.append(E('b','',x.title),E('div','meta',who+' · '+m.body.slice(0,50)));const o=E('button','btn s','Buka');o.onclick=()=>{$('#dInbox').close();openChat(x,m.buyer_id,who)};r.append(o);b.append(r)});
+ if(rs.length){b.append(E('b','','Laporan & bantuan saya'));rs.forEach(r=>{const c=E('div','rep');c.append(E('b','',r.reason+' · '+(r.title||'')),E('div','meta',r.detail||''),E('div','note',r.reply?'Jawaban '+r.replied_by+': '+r.reply:'Menunggu jawaban admin'));b.append(c)})}
+ if(!th.size&&!rs.length)b.append(E('div','empty','Belum ada percakapan atau laporan.'))};
+
+/* ---------- laporan & bantuan ---------- */
+$('#rR').append(new Option('Pertanyaan / bantuan'));
+$('#bHelp').onclick=()=>{if(!need())return;rep={id:'',title:'Bantuan umum'};$('#dRep h2').textContent='Hubungi admin';$('#rW').textContent='Ceritakan masalah atau pertanyaanmu. Jawaban admin muncul di menu Pesan.';$('#rD').value='';$('#dRep').showModal()};
+$('#rS').onclick=async()=>{if(!need())return;const{error}=await sb.from('reports').insert({reporter_name:prof&&prof.name,listing_id:rep.id||null,title:rep.title,reason:$('#rR').value,detail:$('#rD').value.trim()});if(error){toast('Laporan gagal terkirim');return}$('#dRep').close();toast('Laporan terkirim ke admin')};
+
+/* ---------- panel admin ---------- */
+$('#bAdmin').onclick=()=>{if(isStaff())admPanel('rep')};
+function admPanel(t){const b=$('#admB');b.replaceChildren();$('#dAdm h2').textContent=role()==='super'?'Panel admin · Super admin':'Panel admin · Staff';
+ const bar=E('div','tb2'),tabs=[['rep','Laporan & bantuan']];if(role()==='super')tabs.push(['dev','Profil developer'],['usr','Pengguna']);
+ tabs.forEach(([k,n])=>{const x=E('button','btn s'+(k===t?' p':''),n);x.onclick=()=>admPanel(k);bar.append(x)});b.append(bar);
+ if(!$('#dAdm').open)$('#dAdm').showModal();
+ if(t==='rep')admRep(b);else if(role()==='super'&&t==='dev')admDev(b);else if(role()==='super')admUsr(b)}
+async function admRep(b){const h=E('div','note','Memuat…');b.append(h);const{data,error}=await sb.from('reports').select('*').order('created_at',{ascending:false});h.remove();
+ if(error||!data.length){b.append(E('div','empty',error?'Gagal memuat laporan.':'Belum ada laporan atau pesan bantuan.'));return}
+ data.forEach(r=>{const c=E('div','rep');c.append(E('b','',r.reason),E('div','',(r.title||'')+(r.reporter_name?' · dari '+r.reporter_name:'')),E('div','meta',r.detail||'Tanpa detail'));
+  if(r.reply)c.append(E('div','note','Jawaban ('+r.replied_by+'): '+r.reply));
+  const ta=E('textarea');ta.rows=2;ta.placeholder='Tulis jawaban untuk pelapor…';const bar=E('div','act'),sd=E('button','btn p s',r.reply?'Kirim jawaban baru':'Kirim jawaban');
+  sd.onclick=async()=>{const v=ta.value.trim();if(!v){toast('Tulis jawaban dulu');return}const{error}=await sb.from('reports').update({reply:v,replied_by:role()==='super'?'Super admin':'Staff',replied_at:new Date().toISOString()}).eq('id',r.id);if(error){toast('Gagal mengirim jawaban');return}toast('Jawaban terkirim');admPanel('rep')};bar.append(sd);
+  if(r.listing_id&&L.some(z=>z.id===r.listing_id)){const rm=E('button','btn s d','Hapus iklan');rm.onclick=async()=>{if(await delListing(r.listing_id))admPanel('rep')};bar.append(rm)}
+  c.append(ta,bar);b.append(c)})}
+function admDev(b){const d=DEV,s=d.socials||{},soc=[['ig','Instagram'],['tt','TikTok'],['gh','GitHub'],['li','LinkedIn'],['fb','Facebook']];
+ const nm=E('input');nm.value=d.name||'';nm.placeholder='Nama developer';const nl=E('label','','Nama');nl.append(nm);
+ const pv=E('img','dp');pv.alt='Foto developer';if(d.photo)pv.src=d.photo;else pv.hidden=true;let nb=null;
+ const fi=E('input');fi.type='file';fi.accept='image/*';const fl=E('label','','Foto');fl.append(fi);
+ fi.onchange=async()=>{const f=fi.files[0];if(!f)return;const x=await shrink(f);if(x){nb=x;pv.src=URL.createObjectURL(x);pv.hidden=false}};
+ const ins={},sg=E('div','two');soc.forEach(([k,n])=>{const l=E('label','',n),i=E('input');i.value=s[k]||'';i.placeholder='username atau link';ins[k]=i;l.append(i);sg.append(l)});
+ const sv=E('button','btn p','Simpan profil');
+ sv.onclick=async()=>{let url=d.photo||'';if(nb){const u=await up(nb);if(!u){toast('Foto gagal diunggah');return}url=u}const so={};soc.forEach(([k])=>{so[k]=ins[k].value.trim()});
+  const{error}=await sb.from('developer').upsert({id:1,name:nm.value.trim(),photo:url,socials:so});if(error){toast('Gagal menyimpan profil');return}DEV={id:1,name:nm.value.trim(),photo:url,socials:so};devUI();toast('Profil developer disimpan')};
+ b.append(pv,fl,nl,sg,sv)}
+async function admUsr(b){const{data}=await sb.from('profiles').select('*').order('created_at');
+ b.append(E('div','note','Atur peran tiap pengguna. Pengguna baru muncul di sini setelah mendaftar.'));
+ (data||[]).forEach(p=>{const r=E('div','rep'),s=E('select'),nmz={user:'Pengguna',staff:'Staff admin',super:'Super admin'};['user','staff','super'].forEach(v=>s.append(new Option(nmz[v],v)));s.value=p.role;
+  s.onchange=async()=>{const{error}=await sb.from('profiles').update({role:s.value}).eq('id',p.id);if(error){toast('Gagal mengubah peran');s.value=p.role}else{p.role=s.value;toast('Peran diperbarui')}};
+  r.append(E('b','',p.name+(user&&p.id===user.id?' (kamu)':'')),s);b.append(r)})}
+
+/* ---------- biodata developer ---------- */
+function devUI(){const s=$('#dev');s.replaceChildren();const d=DEV;s.hidden=false;
+ if(!d.name&&!d.photo){const a=E('div','dv'),av=E('div','dp ph0','?'),t=E('div','dt');t.append(E('div','dk','Dikembangkan oleh'),E('h3','','Biodata developer belum diisi'),E('div','dk','Super admin dapat mengisi foto, nama, dan sosial media lewat panel Admin.'));a.append(av,t);s.append(a);return}
  const a=E('div','dv');if(d.photo){const im=E('img','dp');im.src=d.photo;im.alt=d.name||'Developer';a.append(im)}
  const t=E('div','dt');t.append(E('div','dk','Dikembangkan oleh'),E('h3','',d.name||'Developer'));const ls=E('div','dl');
- Object.keys(SOC).forEach(k=>{const v=(d.soc||{})[k];if(v){const x=E('a','btn s',SOC[k][0]);x.href=slink(k,v);x.target='_blank';x.rel='noopener noreferrer';ls.append(x)}});t.append(ls);a.append(t);s.append(a)}
-$('#rR').append(new Option('Pertanyaan / bantuan'));
-$('#bHelp').onclick=()=>{if(!need())return;rep={id:'',t:'Bantuan umum'};$('#dRep h2').textContent='Hubungi admin';$('#rW').textContent='Ceritakan masalah atau pertanyaanmu. Jawaban admin muncul di menu Pesan.';$('#rD').value='';$('#dRep').showModal()};
-$('#bInbox').onclick=()=>{const b=$('#inb');b.replaceChildren();const ids=Object.keys(C).filter(id=>L.some(z=>z.id===id));
- if(ids.length)b.append(E('b','','Chat'));
- ids.forEach(id=>{const x=L.find(z=>z.id===id),last=C[id][C[id].length-1],r=E('div','rep');r.append(E('b','',x.t),E('div','meta',x.n+' \u00b7 '+last.x.slice(0,50)));const o=E('button','btn s','Buka');o.onclick=()=>{$('#dInbox').close();openChat(x)};r.append(o);b.append(r)});
- const mine=R.filter(r=>r.uid===me);
- if(mine.length){b.append(E('b','','Laporan & bantuan saya'));mine.forEach(r=>{const c=E('div','rep');c.append(E('b','',r.why+' \u00b7 '+r.t),E('div','meta',r.d||''),E('div','note',r.rp?'Jawaban '+r.rb+': '+r.rp:'Menunggu jawaban admin'));b.append(c)})}
- if(!ids.length&&!mine.length)b.append(E('div','empty','Belum ada percakapan atau laporan.'));$('#dInbox').showModal()};
-$('#bAdmin').onclick=()=>{if(!adm)admLogin();else admPanel('rep')};
-function admLogin(){const b=$('#admB');b.replaceChildren();$('#dAdm h2').textContent='Masuk admin';const l=E('label','','Kode admin'),i=E('input');i.type='password';i.autocomplete='off';l.append(i);
- const go=()=>{if(i.value===SUPER_CODE)adm='super';else if(i.value===STAFF)adm='staff';else{toast('Kode salah');return}admPanel('rep')};
- const g=E('button','btn p','Masuk');g.onclick=go;i.addEventListener('keydown',e=>{if(e.key==='Enter')go()});b.append(l,g);if(!$('#dAdm').open)$('#dAdm').showModal()}
-function admPanel(t){const b=$('#admB');b.replaceChildren();$('#dAdm h2').textContent=adm==='super'?'Panel admin \u00b7 Super admin':'Panel admin \u00b7 Staff';
- const bar=E('div','tb2'),tabs=[['rep','Laporan & bantuan']];if(adm==='super')tabs.push(['dev','Profil developer'],['acc','Pengaturan']);
- tabs.forEach(([k,n])=>{const x=E('button','btn s'+(k===t?' p':''),n);x.onclick=()=>admPanel(k);bar.append(x)});
- const out=E('button','btn s d','Keluar admin');out.onclick=()=>{adm=null;$('#dAdm').close();toast('Keluar dari admin')};bar.append(out);b.append(bar);
- if(!$('#dAdm').open)$('#dAdm').showModal();
- if(t==='rep')admRep(b);else if(adm==='super'&&t==='dev')admDev(b);else if(adm==='super')admAcc(b)}
-function admRep(b){if(!R.length)b.append(E('div','empty','Belum ada laporan atau pesan bantuan.'));
- R.forEach(r=>{const c=E('div','rep');c.append(E('b','',r.why),E('div','',r.t+(r.by?' \u00b7 dari '+r.by:'')),E('div','meta',r.d||'Tanpa detail'));
- if(r.rp)c.append(E('div','note','Jawaban ('+r.rb+'): '+r.rp));
- const ta=E('textarea');ta.rows=2;ta.placeholder='Tulis jawaban untuk pelapor\u2026';
- const bar=E('div','act'),sd=E('button','btn p s',r.rp?'Kirim jawaban baru':'Kirim jawaban');
- sd.onclick=()=>{const v=ta.value.trim();if(!v){toast('Tulis jawaban dulu');return}r.rp=v;r.rb=adm==='super'?'Super admin':'Staff';r.done=true;st.set('R',R);admPanel('rep');toast('Jawaban terkirim')};bar.append(sd);
- if(r.lid){const rm=E('button','btn s d','Hapus iklan');rm.onclick=()=>{L=L.filter(z=>z.id!==r.lid);st.set('L',L);render();toast('Iklan dihapus')};bar.append(rm)}
- c.append(ta,bar);b.append(c)})}
-function admDev(b){const d=DEV,soc=[['ig','Instagram'],['tt','TikTok'],['gh','GitHub'],['li','LinkedIn'],['fb','Facebook']];
- const nm=E('input');nm.value=d.name||'';nm.placeholder='Nama developer';const nl=E('label','','Nama');nl.append(nm);
- const pv=E('img','dp');pv.alt='Foto developer';if(d.photo)pv.src=d.photo;else pv.hidden=true;let np=d.photo||'';
- const fi=E('input');fi.type='file';fi.accept='image/*';const fl=E('label','','Foto');fl.append(fi);
- fi.onchange=async()=>{const x=fi.files[0];if(!x)return;const u=await shrink(x);if(u){np=u;pv.src=u;pv.hidden=false}};
- const ins={},sg=E('div','two');soc.forEach(([k,n])=>{const l=E('label','',n),i=E('input');i.value=(d.soc||{})[k]||'';i.placeholder='username atau link';ins[k]=i;l.append(i);sg.append(l)});
- const sv=E('button','btn p','Simpan profil');sv.onclick=()=>{const s={};soc.forEach(([k])=>{s[k]=ins[k].value.trim()});DEV={name:nm.value.trim(),photo:np,soc:s};st.set('DEV',DEV);devUI();toast('Profil developer disimpan')};
- b.append(pv,fl,nl,sg,sv)}
-function admAcc(b){const l=E('label','','Kode Staff admin (tingkat terendah)'),i=E('input');i.value=STAFF;l.append(i);
- const s=E('button','btn p','Simpan kode staff');s.onclick=()=>{const v=i.value.trim();if(v.length<6||v===SUPER_CODE){toast('Minimal 6 karakter dan beda dari kode super admin');return}STAFF=v;st.set('STAFF',v);toast('Kode staff diperbarui')};
- b.append(l,s,E('div','note','Kode Super admin diubah di file index.html (cari SUPER_CODE). Ini versi demo: kode bisa dilihat lewat View Source.'))}
-authUI();unread();render();devUI();
-</script></body></html>
+ Object.keys(SOC).forEach(k=>{const v=(d.socials||{})[k];if(v){const x=E('a','btn s',SOC[k][0]);x.href=slink(k,v);x.target='_blank';x.rel='noopener noreferrer';ls.append(x)}});t.append(ls);a.append(t);s.append(a)}
+
+authMode(false);authUI();render();loadL();loadDev();
+</script>
+</body></html>
